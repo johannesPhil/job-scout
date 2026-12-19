@@ -4,7 +4,7 @@ class SessionsController < ApplicationController
 
   def new
     render inertia: "sessions/new", props: {
-             deployment_version: ENV.fetch("APP_VERSION", "development"),
+             deployment_version: ENV.fetch("APP_VERSION", "development")
            }
   end
 
