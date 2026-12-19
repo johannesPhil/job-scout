@@ -3,7 +3,9 @@ class SessionsController < ApplicationController
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Try again later." }
 
   def new
-    render inertia: "sessions/new"
+    render inertia: "sessions/new", props: {
+             deployment_version: ENV.fetch("APP_VERSION", "development"),
+           }
   end
 
   def create

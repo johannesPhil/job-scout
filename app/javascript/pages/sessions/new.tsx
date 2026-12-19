@@ -1,7 +1,11 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import type { FormEvent } from "react";
 
-export default function NewSession() {
+export default function NewSession({
+  deployment_version,
+}: {
+  deployment_version: string;
+}) {
   const { data, setData, post, processing, errors } = useForm({
     email_address: "",
     password: "",
@@ -14,6 +18,9 @@ export default function NewSession() {
 
   return (
     <>
+      <div className="fixed right-4 top-4 z-50 rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
+        Deployment: {deployment_version}
+      </div>
       <Head title="Sign in | JobScout" />
 
       <main className="flex min-h-screen items-center justify-center bg-white px-4">
