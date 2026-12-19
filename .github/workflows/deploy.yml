@@ -8,9 +8,9 @@ on:
     branches: [master]
 
 jobs:
-  build-and-transfer:
+  build-and-deploy:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout tested commit
@@ -19,10 +19,14 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Build Docker image
-        run: docker build -t jobscout:${{ github.event.workflow_run.head_sha }} .
+        env:
+          IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+        run: docker build -t "jobscout:${IMAGE_TAG}" .
 
       - name: Export Docker image
-        run: docker save jobscout:${{ github.event.workflow_run.head_sha }} | gzip > jobscout-image.tar.gz
+        env:
+          IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+        run: docker save "jobscout:${IMAGE_TAG}" | gzip > jobscout-image.tar.gz
 
       - name: Configure SSH
         env:
@@ -34,19 +38,23 @@ jobs:
           chmod 600 ~/.ssh/jobscout_actions
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
 
-      - name: Transfer image to EC2
+      - name: Transfer deployment files
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
           scp -i ~/.ssh/jobscout_actions \
-            jobscout-image.tar.gz \
+            jobscout-image.tar.gz deploy/deploy.sh \
             "$EC2_USER@$EC2_HOST:~/jobscout/deploy/"
 
-      - name: Load image on EC2
+      - name: Deploy to EC2
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
+          IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
         run: |
           ssh -i ~/.ssh/jobscout_actions "$EC2_USER@$EC2_HOST" \
-            "gunzip -c ~/jobscout/deploy/jobscout-image.tar.gz | docker load && rm ~/jobscout/deploy/jobscout-image.tar.gz"
+            "chmod +x ~/jobscout/deploy/deploy.sh && \
+             gunzip -c ~/jobscout/deploy/jobscout-image.tar.gz | docker load && \
+             rm ~/jobscout/deploy/jobscout-image.tar.gz && \
+             HEALTH_HOST=localhost ~/jobscout/deploy/deploy.sh '$IMAGE_TAG'"
