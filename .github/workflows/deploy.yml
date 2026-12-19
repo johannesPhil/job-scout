@@ -1,0 +1,52 @@
+
+name: Deploy JobScout
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [master]
+
+jobs:
+  build-and-transfer:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Build Docker image
+        run: docker build -t jobscout:${{ github.event.workflow_run.head_sha }} .
+
+      - name: Export Docker image
+        run: docker save jobscout:${{ github.event.workflow_run.head_sha }} | gzip > jobscout-image.tar.gz
+
+      - name: Configure SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/jobscout_actions
+          chmod 600 ~/.ssh/jobscout_actions
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+      - name: Transfer image to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          scp -i ~/.ssh/jobscout_actions \
+            jobscout-image.tar.gz \
+            "$EC2_USER@$EC2_HOST:~/jobscout/deploy/"
+
+      - name: Load image on EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          ssh -i ~/.ssh/jobscout_actions "$EC2_USER@$EC2_HOST" \
+            "gunzip -c ~/jobscout/deploy/jobscout-image.tar.gz | docker load && rm ~/jobscout/deploy/jobscout-image.tar.gz"
