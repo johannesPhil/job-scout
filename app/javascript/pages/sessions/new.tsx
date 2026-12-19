@@ -18,7 +18,7 @@ export default function NewSession({
 
   return (
     <>
-      <div className="fixed right-4 top-4 z-50 rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
+      <div className="fixed left-4 top-4 z-50 rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
         Deployment: {deployment_version}
       </div>
       <Head title="Sign in | JobScout" />
