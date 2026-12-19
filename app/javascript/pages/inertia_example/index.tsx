@@ -12,14 +12,17 @@ export default function InertiaExample({
   ruby_version,
   rack_version,
   inertia_rails_version,
+  deployment_version,
 }: {
   rails_version: string;
   ruby_version: string;
   rack_version: string;
   inertia_rails_version: string;
+  deployment_version: string;
 }) {
   return (
     <div className={cs.root}>
+      <div className={cs.versionBadge}>Deployment: {deployment_version}</div>
       <Head title="Ruby on Rails + Inertia + React" />
 
       <nav className={cs.subNav}>

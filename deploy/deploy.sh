@@ -62,6 +62,7 @@ docker run -d \
     --network "$NETWORK" \
     --restart unless-stopped \
     --env-file "$APP_ENV" \
+    -e "APP_VERSION=${IMAGE_TAG:0:7}" \
     -p "127.0.0.1:${TARGET_PORT}:80" \
     "$IMAGE"
 

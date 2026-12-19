@@ -38,13 +38,16 @@
   transition: filter 300ms;
   filter: drop-shadow(0 20px 13px rgb(0 0 0 / 0.03)) drop-shadow(0 8px 5px rgb(0 0 0 / 0.08));
 }
+
 .logo.inertia:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
+
 .logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
 }
-.logo.rails:hover  {
+
+.logo.rails:hover {
   filter: drop-shadow(0 0 2em rgb(211 0 1 / 0.6));
 }
 
@@ -52,6 +55,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -99,4 +103,17 @@
 
 .footer ul ul li:last-child:after {
   content: "";
+}
+
+.versionBadge {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: #166534;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 10;
 }
