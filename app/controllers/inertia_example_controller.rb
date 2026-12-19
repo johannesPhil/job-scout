@@ -7,7 +7,7 @@ class InertiaExampleController < InertiaController
       ruby_version: RUBY_DESCRIPTION,
       rack_version: Rack.release,
       inertia_rails_version: InertiaRails::VERSION,
-      deployment_version: ENV.fetch("APP_VERSION", "development"),
+      deployment_version: ENV.fetch("APP_VERSION", "development")
     }
   end
 end
